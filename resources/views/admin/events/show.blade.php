@@ -101,18 +101,49 @@
         </div>
     </div>
 
-    @if (auth()->user()->isSuperAdmin())
+    @can('grantAccess', $event)
         <div class="card border-0 shadow-sm mt-4">
             <div class="card-body">
-                <h2 class="h5">Who can view registrations</h2>
-                <p class="text-muted small mb-0">
-                    Super Admin can view all events. For this event, only <strong>department admins</strong>
-                    (role <code>dept_admin</code>) whose account department matches the
-                    <strong>organizing department</strong>
-                    ({{ $event->department?->name ?? 'not set — assign a department on this event' }}) can view and export registrations.
-                    Staff and department admins from other departments cannot access this data.
+                <h2 class="h5">Registration access</h2>
+                <p class="text-muted small">
+                    Super Admin sees all registrations. Other users only see this event after you assign them here
+                    (access is <strong>not</strong> granted automatically by <code>dept_admin</code> role).
                 </p>
+
+                <form method="POST" action="{{ route('admin.events.registration-access.store', $event) }}" class="row g-2 mb-3">
+                    @csrf
+                    <div class="col-md-8">
+                        <select name="user_id" class="form-select" required>
+                            <option value="">Select user...</option>
+                            @foreach ($eligibleUsers as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->department?->name ?? 'No department' }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">Grant access</button>
+                    </div>
+                </form>
+
+                @if ($event->department_id && $eligibleUsers->isEmpty())
+                    <p class="small text-warning">No users found in the organizing department. Assign users to that department first, or choose users from elsewhere by expanding eligibility in user management.</p>
+                @endif
+
+                <ul class="list-group list-group-flush">
+                    @forelse ($event->registrationAccess as $access)
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span>{{ $access->user->name }} <span class="text-muted small">({{ $access->user->roles->pluck('name')->join(', ') }})</span></span>
+                            <form method="POST" action="{{ route('admin.events.registration-access.destroy', [$event, $access]) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </li>
+                    @empty
+                        <li class="list-group-item text-muted px-0">No users assigned yet.</li>
+                    @endforelse
+                </ul>
             </div>
         </div>
-    @endif
+    @endcan
 @endsection

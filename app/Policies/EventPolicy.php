@@ -37,4 +37,8 @@ class EventPolicy
         return $user->can('events.edit');
     }
 
+    public function grantAccess(User $user, Event $event): bool
+    {
+        return $user->isSuperAdmin();
+    }
 }

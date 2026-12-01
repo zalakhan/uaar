@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Event;
+use App\Models\User;
 use App\Services\EventNumberGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -83,9 +84,19 @@ class EventController extends Controller
             'participantCategories',
             'formFields',
             'feeRules.participantCategory',
+            'registrationAccess.user.roles',
+            'registrationAccess.user.department',
         ]);
 
-        return view('admin.events.show', compact('event'));
+        $eligibleUsers = User::query()
+            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'super_admin'))
+            ->when($event->department_id, function ($query) use ($event) {
+                $query->where('department_id', $event->department_id);
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.events.show', compact('event', 'eligibleUsers'));
     }
 
     public function edit(Event $event): View

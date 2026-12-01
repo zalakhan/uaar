@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserPermissionController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\EventFormBuilderController;
+use App\Http\Controllers\Admin\EventRegistrationAccessController;
 use App\Http\Controllers\Admin\EventRegistrationController as AdminEventRegistrationController;
 use App\Http\Controllers\Admin\RegistrationFieldController;
 use App\Http\Controllers\DegreeVerificationController;
@@ -128,6 +129,10 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('events/{event}/form-builder', [EventFormBuilderController::class, 'edit'])->name('events.form-builder.edit');
     Route::put('events/{event}/form-builder', [EventFormBuilderController::class, 'update'])->name('events.form-builder.update');
     Route::get('events/{event}/form-preview', [EventFormBuilderController::class, 'preview'])->name('events.form-preview');
+    Route::post('events/{event}/registration-access', [EventRegistrationAccessController::class, 'store'])
+        ->name('events.registration-access.store');
+    Route::delete('events/{event}/registration-access/{access}', [EventRegistrationAccessController::class, 'destroy'])
+        ->name('events.registration-access.destroy');
     Route::resource('registration-fields', RegistrationFieldController::class)
         ->parameters(['registration-fields' => 'registration_field']);
 

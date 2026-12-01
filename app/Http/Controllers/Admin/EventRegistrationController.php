@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\EventRegistrationAccess;
 use App\Services\EventRegistrationExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,11 +24,12 @@ class EventRegistrationController extends Controller
             ->with('department')
             ->withCount('registrations')
             ->when(! $user->isSuperAdmin(), function ($query) use ($user) {
-                if ($user->isDepartmentAdmin() && $user->department_id) {
-                    $query->where('department_id', $user->department_id);
-                } else {
-                    $query->whereRaw('1 = 0');
-                }
+                $eventIds = EventRegistrationAccess::query()
+                    ->where('user_id', $user->id)
+                    ->pluck('event_id');
+
+                // Non–Super Admin users only see explicitly granted events (not by dept_admin role).
+                $query->whereIn('id', $eventIds->isEmpty() ? [0] : $eventIds);
             })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search');

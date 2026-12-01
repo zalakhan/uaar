@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -65,9 +66,17 @@ class User extends Authenticatable
         return $this->hasRole('super_admin');
     }
 
-    public function isDepartmentAdmin(): bool
+    /**
+     * Per-event registration access granted by Super Admin.
+     */
+    public function eventRegistrationAccess(): HasMany
     {
-        return $this->hasRole('dept_admin');
+        return $this->hasMany(EventRegistrationAccess::class);
+    }
+
+    public function hasGrantedEventRegistrationAccess(): bool
+    {
+        return $this->eventRegistrationAccess()->exists();
     }
 
     /**
@@ -79,11 +88,11 @@ class User extends Authenticatable
             return true;
         }
 
-        return $this->isDepartmentAdmin() && $this->department_id !== null;
+        return $this->hasGrantedEventRegistrationAccess();
     }
 
     /**
-     * Registrations for an event: Super Admin, or dept_admin of the organizing department.
+     * View/export registrations: Super Admin or explicit grant on this event (not role-based).
      */
     public function canViewRegistrationsForEvent(Event $event): bool
     {
@@ -91,14 +100,9 @@ class User extends Authenticatable
             return true;
         }
 
-        if (! $this->isDepartmentAdmin()) {
-            return false;
-        }
-
-        if ($this->department_id === null || $event->department_id === null) {
-            return false;
-        }
-
-        return (int) $this->department_id === (int) $event->department_id;
+        return EventRegistrationAccess::query()
+            ->where('event_id', $event->id)
+            ->where('user_id', $this->id)
+            ->exists();
     }
 }
