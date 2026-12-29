@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\EventFormBuilderController;
 use App\Http\Controllers\Admin\EventRegistrationAccessController;
 use App\Http\Controllers\Admin\EventRegistrationController as AdminEventRegistrationController;
 use App\Http\Controllers\Admin\RegistrationFieldController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\DegreeVerificationController;
 use App\Http\Controllers\EventRegistrationPublicController;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,17 @@ Route::get('/degree-verification', [DegreeVerificationController::class, 'index'
 Route::post('/degree-verification', [DegreeVerificationController::class, 'store'])
     ->middleware('throttle:30,1')
     ->name('degree-verification.store');
+
+// Public complaint form (does not affect existing modules)
+Route::get('/complaint-submission', function () {
+    return redirect()->route('complaints.index');
+});
+Route::get('/complaints/create', function () {
+    return redirect()->route('complaints.index');
+});
+Route::resource('complaints', ComplaintController::class)
+    ->only(['index', 'store'])
+    ->middlewareFor('store', ['throttle:10,1']);
 
 Route::get('/register/{slug}', [EventRegistrationPublicController::class, 'show'])
     ->name('event-registration.show');

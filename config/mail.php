@@ -129,4 +129,18 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Public complaint notification emails
+    |--------------------------------------------------------------------------
+    */
+
+    'complaint' => [
+        'to' => env('MAIL_COMPLAINT_TO', 'webmaster@uaar.edu.pk'),
+        'from' => [
+            'address' => env('MAIL_COMPLAINT_FROM_ADDRESS', 'webmaster@uaar.edu.pk'),
+            'name' => env('MAIL_COMPLAINT_FROM_NAME', 'PMAS-Arid Agriculture University Rawalpindi'),
+        ],
+    ],
+
 ];

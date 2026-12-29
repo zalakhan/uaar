@@ -265,6 +265,13 @@ textarea.public-input.is-invalid {
     display: block;
 }
 
+.public-char-count {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    color: var(--uaar-muted);
+    text-align: right;
+}
+
 .public-form-actions {
     margin-top: 1.25rem;
     display: flex;
